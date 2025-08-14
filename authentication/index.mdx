@@ -1,0 +1,50 @@
+---
+title: 'Autenticação'
+description: 'Como enviar requisições para a nossa API'
+---
+
+<Note>
+  Token: Sua credencial de acesso à API. Este token identifica seu acesso 
+  e autoriza suas requisições. IMPORTANTE: Sem o token, as requisições serão recusadas.
+</Note>
+
+<div style={{
+  border: '1px solid #e2e8f0',
+  borderRadius: '8px',
+  padding: '16px',
+  margin: '16px 0',
+  backgroundColor: '#f8fafc'
+}}>
+  <h3 style={{ margin: '0 0 8px 0', fontSize: '18px', fontWeight: '600' }}>
+    Erro de Autenticação
+  </h3>
+  <p style={{ margin: '0 0 16px 0', color: '#64748b' }}>
+    A API retornará o código HTTP 401 quando:
+  </p>
+  <ul style={{ margin: '0 0 16px 0', paddingLeft: '20px' }}>
+    <li>O Token não for fornecido no header</li>
+    <li>O Token for inválido</li>
+    <li>O Token tiver sido revogado</li>
+  </ul>
+</div>
+
+Para gerar o Token é necessário ter as credenciais fornecidas pela Finaya. E executar a seguinte requisição:
+
+```json
+curl --location 'https://api-fincore-dev.buildersbank.io/api/gringotts/auth/tokens' \
+--header 'cache-control: no-cache' \
+--header 'content-type: application/json' \
+--data '{
+  "client_id": "{CLIENT_ID}",
+  "client_secret": "{CLIENT_SECRET}",
+  "grant_type": "client_credentials"
+}'
+```
+
+Com o Token em mãos você pode começar a integrar com nossa API, Lembre-se de incluir o Token em todas as requisições no header **X-buildersbank-Authorization**.
+Como no exemplo abaixo:
+
+```json
+curl --location 'https://api-fincore-dev.buildersbank.io/api/gringotts/core/products' \
+--header 'X-buildersbank-Authorization: "{TOKEN}"'
+```

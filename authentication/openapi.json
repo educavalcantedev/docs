@@ -1,0 +1,139 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "OpenAPI Authentication",
+    "description": "API para autenticação e geração de tokens no sistema Gringotts",
+    "license": {
+      "name": "MIT"
+    },
+    "version": "1.0.0"
+  },
+  "servers": [
+    {
+      "url": "https://api-fincore-dev.buildersbank.io/api/gringotts"
+    }
+  ],
+  "paths": {
+    "/auth/tokens": {
+      "post": {
+        "description": "Gera um token de acesso usando credenciais do cliente",
+        "requestBody": {
+          "description": "Credenciais do cliente para geração do token",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TokenRequest"
+              },
+              "example": {
+                "client_id": "{CLIENT_ID}",
+                "client_secret": "{CLIENT_SECRET}",
+                "grant_type": "client_credentials"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Token gerado com sucesso",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TokenResponse"
+                },
+                "example": {
+                  "access_token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
+                  "token_type": "Bearer",
+                  "expires_in": 3600,
+                  "scope": "read write"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Requisição inválida",
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "invalid_request",
+                  "code": "AUTH001",
+                  "details": "grant_type inválido"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Credenciais inválidas",
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "ClientId nao informado",
+                  "code": "S00010",
+                  "display": "TOAST"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Erro interno do servidor",
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "internal_error",
+                  "code": "SEC00011"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "TokenRequest": {
+        "type": "object",
+        "properties": {
+          "client_id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "ID único do cliente"
+          },
+          "client_secret": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Segredo do cliente"
+          },
+          "grant_type": {
+            "type": "string",
+            "enum": ["client_credentials"],
+            "description": "Tipo de concessão de token"
+          }
+        },
+        "required": ["client_id", "client_secret", "grant_type"]
+      },
+      "TokenResponse": {
+        "type": "object",
+        "properties": {
+          "access_token": {
+            "type": "string",
+            "description": "Token de acesso JWT"
+          },
+          "token_type": {
+            "type": "string",
+            "enum": ["Bearer"],
+            "description": "Tipo do token"
+          },
+          "expires_in": {
+            "type": "integer",
+            "description": "Tempo de expiração em segundos"
+          },
+          "scope": {
+            "type": "string",
+            "description": "Escopo de permissões do token"
+          }
+        }
+      }
+    }
+  }
+}

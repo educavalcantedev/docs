@@ -1,0 +1,531 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "OpenAPI Products",
+    "description": "API para criação e consulta de produtos no sistema Gringotts",
+    "license": {
+      "name": "MIT"
+    },
+    "version": "1.0.0"
+  },
+  "servers": [
+    {
+      "url": "https://api-fincore-dev.buildersbank.io/api/gringotts/core"
+    }
+  ],
+  "security": [
+    {
+      "XBuildersbankAuth": []
+    }
+  ],
+  "paths": {
+    "/products": {
+      "get": {
+        "description": "Lista todos os produtos com paginação",
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "description": "Número da página (começa em 0)",
+            "schema": {
+              "type": "integer",
+              "default": 0
+            }
+          },
+          {
+            "name": "page_size",
+            "in": "query",
+            "required": false,
+            "description": "Tamanho da página",
+            "schema": {
+              "type": "integer",
+              "default": 10
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Lista de produtos retornada com sucesso",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProductList"
+                },
+                "example": {
+                  "paging": {
+                    "total_elements": 40,
+                    "size": 2,
+                    "page": 0,
+                    "total_pages": 20,
+                    "has_content": true,
+                    "has_next": true,
+                    "has_previous": false
+                  },
+                  "content": [
+                    {
+                      "id": "92156c1a-fa30-4cae-93a3-dd06116258e4",
+                      "status": "ACTIVE",
+                      "name": "Builder 40237",
+                      "description": "Vale Refeição da Sodexo",
+                      "type": "BANKING",
+                      "currency_code": null,
+                      "internal_product_id": null,
+                      "metadata": [],
+                      "merchant_category_codes": null,
+                      "installment_dates": null,
+                      "credit_configuration": null,
+                      "pix_limit_configuration": null
+                    },
+                    {
+                      "id": "74fa4ac7-cf4e-46ea-8185-e15842729120",
+                      "status": "ACTIVE",
+                      "name": "Builder 14952",
+                      "description": "Vale Refeição da 14952",
+                      "type": "BANKING",
+                      "currency_code": null,
+                      "internal_product_id": null,
+                      "metadata": [],
+                      "merchant_category_codes": null,
+                      "installment_dates": null,
+                      "credit_configuration": null,
+                      "pix_limit_configuration": null
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Não autorizado",
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "Header Authorization nao informado",
+                  "code": "S00006",
+                  "display": "TOAST"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "description": "Cria um novo produto no sistema Gringotts",
+        "requestBody": {
+          "description": "Dados do produto a ser criado",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NewProduct"
+              },
+              "example": {
+                "name": "Luquinha-",
+                "description": "Beneficio do Luquinhaaa",
+                "type": "BENEFITS",
+                "currency_code": "BRL",
+                "installment_dates": [
+                  {
+                    "start_date": "2025-01-01",
+                    "end_date": "2025-12-31"
+                  }
+                ],
+                "credit_configuration": {
+                  "installmentEnabled": true,
+                  "installmentLimitEnabled": false,
+                  "installmentLimit": {
+                    "amount": 5000,
+                    "currency": "BRL"
+                  }
+                }
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Produto criado com sucesso",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Product"
+                },
+                "example": {
+                  "id": "c7d9fe06-1742-467d-8460-34253c25598a",
+                  "status": "ACTIVE",
+                  "name": "Produto teste 3",
+                  "description": "Produto teste 3",
+                  "type": "BENEFITS",
+                  "currency_code": "BRL",
+                  "internal_product_id": null,
+                  "metadata": [],
+                  "merchant_category_codes": null,
+                  "installment_dates": null,
+                  "credit_configuration": null,
+                  "pix_limit_configuration": null
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Requisição inválida",
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "invalid_request",
+                  "code": "TX00002"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Não autorizado",
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "Header Authorization nao informado",
+                  "code": "S00006",
+                  "display": "TOAST"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/products/{id}": {
+      "get": {
+        "description": "Recupera os detalhes de um produto pelo ID",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "ID do produto",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Produto encontrado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Product"
+                },
+                "example": {
+                  "id": "c7d9fe06-1742-467d-8460-34253c25598a",
+                  "status": "ACTIVE",
+                  "name": "Produto teste 3",
+                  "description": "Produto teste 3",
+                  "type": "BENEFITS",
+                  "currency_code": "BRL",
+                  "internal_product_id": null,
+                  "metadata": [],
+                  "merchant_category_codes": null,
+                  "installment_dates": null,
+                  "credit_configuration": null,
+                  "pix_limit_configuration": null
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Requisição inválida",
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "invalid_request",
+                  "code": "TX00002"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Não autorizado",
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "Header Authorization nao informado",
+                  "code": "S00006",
+                  "display": "TOAST"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Produto não encontrado",
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "product_not_found",
+                  "code": "PRD404"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "description": "Atualiza parcialmente um produto existente",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "ID do produto",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "description": "Dados parciais do produto a ser atualizado",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProductUpdate"
+              },
+              "example": {
+                "name": "Produto Atualizado",
+                "description": "Descrição atualizada do produto",
+                "status": "ACTIVE"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Produto atualizado com sucesso",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Product"
+                },
+                "example": {
+                  "id": "c7d9fe06-1742-467d-8460-34253c25598a",
+                  "status": "ACTIVE",
+                  "name": "Produto Atualizado",
+                  "description": "Descrição atualizada do produto",
+                  "type": "BENEFITS",
+                  "currency_code": "BRL",
+                  "internal_product_id": null,
+                  "metadata": [],
+                  "merchant_category_codes": null,
+                  "installment_dates": null,
+                  "credit_configuration": null,
+                  "pix_limit_configuration": null
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Requisição inválida",
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "invalid_request",
+                  "code": "TX00002"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Não autorizado",
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "Header Authorization nao informado",
+                  "code": "S00006",
+                  "display": "TOAST"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Produto não encontrado",
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "product_not_found",
+                  "code": "PRD404"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Product": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string" },
+          "status": { "type": "string" },
+          "name": { "type": "string" },
+          "description": { "type": "string" },
+          "type": {
+            "type": "string",
+            "enum": ["BENEFITS", "CREDIT", "BANKING", "TRANSACTION_PROCESSOR"]
+          },
+          "currency_code": { "type": ["string", "null"] },
+          "internal_product_id": { "type": ["string", "null"] },
+          "metadata": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/Metadata" }
+          },
+          "merchant_category_codes": {
+            "type": ["array", "null"],
+            "items": { "type": "string" }
+          },
+          "installment_dates": {
+            "type": ["array", "null"],
+            "items": { "$ref": "#/components/schemas/ProductInstallmentDateDTO" }
+          },
+          "credit_configuration": {
+            "type": ["object", "null"],
+            "$ref": "#/components/schemas/CreditConfiguration"
+          },
+          "pix_limit_configuration": { "type": ["object", "null"] }
+        }
+      },
+      "NewProduct": {
+        "type": "object",
+        "properties": {
+          "name": { "type": "string" },
+          "description": { "type": "string" },
+          "type": {
+            "type": "string",
+            "enum": ["BENEFITS", "CREDIT", "BANKING", "TRANSACTION_PROCESSOR"]
+          },
+          "currency_code": {
+            "type": "string",
+            "example": "BRL"
+          },
+          "internal_product_id": { "type": "string" },
+          "merchant_category_codes": {
+            "type": "array",
+            "items": { "type": "string" }
+          },
+          "metadata": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/Metadata" }
+          },
+          "installment_dates": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/ProductInstallmentDateDTO" }
+          },
+          "credit_configuration": {
+            "$ref": "#/components/schemas/CreditConfiguration"
+          }
+        },
+        "required": ["name", "description", "type"]
+      },
+      "Metadata": {
+        "type": "object",
+        "properties": {
+          "key": { "type": "string" },
+          "value": { "type": "string" }
+        }
+      },
+      "ProductInstallmentDateDTO": {
+        "type": "object",
+        "properties": {
+          "start_date": {
+            "type": "string",
+            "format": "date"
+          },
+          "end_date": {
+            "type": "string",
+            "format": "date"
+          }
+        }
+      },
+      "CreditConfiguration": {
+        "type": "object",
+        "properties": {
+          "installmentEnabled": { "type": "boolean" },
+          "installmentLimitEnabled": { "type": "boolean" },
+          "installmentLimit": {
+            "type": "object",
+            "properties": {
+              "amount": { "type": "number" },
+              "currency": { "type": "string" }
+            }
+          }
+        }
+      },
+      "ProductList": {
+        "type": "object",
+        "properties": {
+          "paging": {
+            "$ref": "#/components/schemas/Paging"
+          },
+          "content": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/Product" }
+          }
+        }
+      },
+      "Paging": {
+        "type": "object",
+        "properties": {
+          "total_elements": { "type": "integer" },
+          "size": { "type": "integer" },
+          "page": { "type": "integer" },
+          "total_pages": { "type": "integer" },
+          "has_content": { "type": "boolean" },
+          "has_next": { "type": "boolean" },
+          "has_previous": { "type": "boolean" }
+        }
+      },
+      "ProductUpdate": {
+        "type": "object",
+        "properties": {
+          "name": { "type": "string" },
+          "description": { "type": "string" },
+          "type": {
+            "type": "string",
+            "enum": ["BENEFITS", "CREDIT", "BANKING", "TRANSACTION_PROCESSOR"]
+          },
+          "status": {
+            "type": "string",
+            "enum": ["ACTIVE", "INACTIVE"]
+          },
+          "currency_code": { "type": "string" },
+          "internal_product_id": { "type": "string" },
+          "merchant_category_codes": {
+            "type": "array",
+            "items": { "type": "string" }
+          },
+          "metadata": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/Metadata" }
+          },
+          "installment_dates": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/ProductInstallmentDateDTO" }
+          },
+          "credit_configuration": {
+            "$ref": "#/components/schemas/CreditConfiguration"
+          }
+        }
+      }
+    },
+    "securitySchemes": {
+      "XBuildersbankAuth": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "X-buildersbank-Authorization"
+      }
+    }
+  }
+}
